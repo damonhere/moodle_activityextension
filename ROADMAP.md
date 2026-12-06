@@ -193,6 +193,27 @@ administration menu.
 entirely from anyone holding `:manage` -- this item would replace that
 early `return '';` with the teacher-facing count/link instead.
 
+Re-flagged: 2026-12-06, from real usage: "a small link on the main Quiz
+page for teachers to any pending extension requests if present, so I
+don't have to check a separate window." Details settled while scoping it:
+
+- **Only when present.** Show nothing when there are no pending requests,
+  so a quiet quiz page stays quiet (no "0 pending" noise).
+- **Where it renders.** The rule's `description()` output is what core
+  puts in the info box at the top of `mod/quiz/view.php` (next to
+  "Attempts allowed" / "Grade to pass", via `describe_rules()` ->
+  `view_information()`), so the existing
+  `quizaccess_quizextensionmanager` -> `extension_link::render()` path
+  is enough -- no new hook needed. Confirmed in core source.
+- **Shape.** A link such as "3 pending extension requests" (singular for
+  1) to that quiz's `manage.php?cmid=...`, from a simple count of
+  `status = 'pending'` rows for the quiz. Needs two new lang strings.
+- **Tests.** Behat: teacher sees the link when a student request is
+  pending and following it lands on the manage page; teacher sees nothing
+  when none are pending (the existing "teacher does not see the Request
+  extension link" scenario in `settings.feature` already covers the
+  student-link half).
+
 ### Inconsistent "Enable" checkbox position on the student request form
 
 Flagged: 2026-09-07, from testing on a real site.
