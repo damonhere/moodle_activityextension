@@ -9,6 +9,33 @@ from this file.
 
 ## Proposed
 
+### First bugfix: let the fixed request-window cutoff include a time of day
+
+Flagged: 2026-12-16, as the **first bugfix** to do. Asked "at what time is
+the date applied?" on the per-quiz Extension request settings form.
+
+Answer (verified in code): `quiz_settings_form.php` uses a `date_selector`
+for `requestwindowdate` ("Request window closes on", shown only for the
+"fixed-date" window type), which has **no time**: Moodle stores midnight
+(00:00) at the *start* of the chosen day, in the timezone of the user
+saving the form (not necessarily the site timezone). `eligibility.php`
+then treats the window as closed as soon as `time() > requestwindowdate`,
+so a cutoff of "Dec 20" actually closes requests at the very start of
+Dec 20 -- the whole of the chosen day is already excluded, which is
+almost certainly not what a teacher means by "closes on".
+
+Fix: switch that field to `date_time_selector`, **with the default time
+set to 23:59** (confirmed by the user, 2026-12-16) so it isn't
+accidentally midnight, and update the
+label/help text to say the cutoff is date *and time*. No schema change --
+`requestwindowdate` is already a full timestamp -- but existing saved
+values (all midnight) should be considered: probably leave them, or
+bump them to 23:59 of that day in a `db/upgrade.php` step so existing
+cutoffs behave the way they were intended. Add a Behat/PHPUnit check on
+the boundary. Note the other window types are unaffected:
+`days-after-close` keeps the quiz close time-of-day (`timeclose` + N
+days), and `until-course-end` uses the course `enddate` as stored.
+
 ### Back up / restore / copy the plugin's settings with the course (and shift dates)
 
 Flagged: 2026-11-15, from the Math1145 redeploy question ("does Moodle's
