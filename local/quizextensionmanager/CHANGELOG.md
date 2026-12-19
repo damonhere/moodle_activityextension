@@ -5,6 +5,16 @@ All notable changes to `local_quizextensionmanager` are documented here.
 Starting at 0.8, this release number is kept in lockstep with
 `PLUGIN_SPEC.md`'s version (previously they'd drifted to 0.7 vs. 0.3.3).
 
+## [0.20] - 2026-12-19
+
+### Fixed
+
+- Extension request report: sorting by Student or Reviewer caused a
+  database error, and the remembered sort kept the report broken for the
+  rest of the login session. Those two column names did not exist in the
+  SQL; they now sort by last name, then first name. Found on production.
+  Not yet tested; dev VM unavailable.
+
 ## [0.19] - 2026-11-15
 
 ### Added

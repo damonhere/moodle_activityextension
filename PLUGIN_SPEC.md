@@ -1,6 +1,6 @@
 # Moodle Plugin: Quiz Time Extension Requests
 
-**Version:** 0.19
+**Version:** 0.20
 
 _Kept in lockstep with `local_quizextensionmanager`'s `$plugin->release` in
 `version.php` -- every bump here should bump that too, even for a
@@ -10,6 +10,13 @@ it changes far less often and isn't what this spec version is tracking.)_
 
 ## Version History
 
+- **v0.20** (2026-12-19) — Fixed a database error on the course-wide
+  report when sorting by Student or Reviewer (found on production). Both
+  columns were built only in PHP, so `ORDER BY` had nothing to sort on;
+  the query now selects a "lastname firstname" sort key for each. Because
+  the chosen sort is remembered for the login session, the report stayed
+  broken until the session ended or `&treset=1` was added to its URL. Not
+  yet tested (dev VM unavailable); verify on production.
 - **v0.19** (2026-11-15) — `manage.php`'s pending-requests list (the page
   teachers actually work from) now has a "Submitted" column showing the
   date each request was made, right after Student. The course-wide report
